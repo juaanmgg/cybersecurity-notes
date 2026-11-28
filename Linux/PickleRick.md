@@ -80,3 +80,21 @@ sudo -i
 ```
 
 **Resultado:** Compromiso total del sistema. Se obtuvo una consola como `root`, permitiendo leer la tercera y última bandera de la máquina.
+
+---
+
+## 4. Blue Team — Defensa y Hardening
+
+### 4.1 Credenciales hardcodeadas y datos expuestos (código fuente, robots.txt)
+* **Remediación:** nunca dejar credenciales en comentarios HTML, código fuente o `robots.txt` (que además es público por diseño). Rotar cualquier secreto expuesto. Integrar escaneo de secretos en el CI/CD.
+* **Detección:** auditorías DAST/SAST que revisen el contenido servido; alertas sobre accesos repetidos a `robots.txt` seguidos de login exitoso.
+
+### 4.2 Inyección de comandos (RCE autenticado)
+* **Remediación:** no pasar entrada del usuario a `system()`/`exec()`. Si es inevitable, usar *allowlists* de comandos y APIs seguras con argumentos separados (sin shell). Validar y escapar toda entrada. Ejecutar el servicio web con el mínimo privilegio y en un entorno aislado (contenedor/seccomp).
+* **Detección:** WAF que bloquee metacaracteres de shell (`;`, `|`, `&&`, `$()`); alertar sobre procesos hijo inesperados de `www-data` (`bash -i`, conexiones a `/dev/tcp`).
+
+### 4.3 Escalada por sudoers permisivo (ALL NOPASSWD)
+* **Remediación:** eliminar la regla `www-data ALL=(ALL) NOPASSWD: ALL`. Una cuenta de servicio web jamás debe tener sudo total. Aplicar mínimo privilegio estricto.
+* **Detección:** `auditd` sobre `sudo -i`/`sudo su` ejecutado por cuentas de servicio.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

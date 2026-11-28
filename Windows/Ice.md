@@ -102,3 +102,24 @@ creds_all
 ```
 
 **Resultado:** Se extrajo con éxito la contraseña en texto plano para el usuario `Dark`, logrando el compromiso total de la máquina y la capacidad de pivotar o mantener persistencia.
+
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 Icecast vulnerable (CVE-2004-1561)
+* **Remediación:** actualizar Icecast a una versión parcheada (la de la máquina es de 2004). No exponer servicios de streaming a redes no confiables; colocarlos tras un proxy y segmentar.
+* **Detección:** IDS sobre el patrón de *header overflow* en el puerto 8000; alertar sobre el reinicio o comportamiento anómalo del servicio Icecast.
+
+### 5.2 Sistema operativo obsoleto (Windows 7)
+* **Remediación:** Windows 7 está fuera de soporte; migrar a una versión soportada. Es la causa raíz que habilita tanto el bypass de UAC como la extracción de credenciales.
+
+### 5.3 Escalada local (UAC bypass / local exploit suggester)
+* **Remediación:** aplicar todos los parches del sistema; configurar UAC al nivel máximo. Mínimo privilegio para la cuenta `Dark`.
+* **Detección:** EDR sobre técnicas de *UAC bypass* y migración de procesos.
+
+### 5.4 Credenciales en memoria (Mimikatz/Kiwi)
+* **Remediación:** habilitar protección de LSASS (RunAsPPL), Credential Guard donde sea posible, y evitar sesiones interactivas con cuentas privilegiadas en hosts expuestos. No reutilizar contraseñas.
+* **Detección:** alertar sobre acceso a la memoria de `lsass.exe` y carga de módulos tipo mimikatz; monitorizar migración a `spoolsv.exe`.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

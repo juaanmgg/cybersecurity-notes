@@ -120,3 +120,22 @@ Se localizaron las 2 flags solicitadas, en rutas bajo el sistema, incluyendo:
 
 - `C:\Windows\System32\config\`
 - `C:\Users\Jon\`
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 MS17-010 / EternalBlue (SMBv1)
+* **Remediación:** aplicar el parche **MS17-010** (crítico) y **deshabilitar SMBv1** por completo (`Disable-WindowsOptionalFeature -FeatureName SMB1Protocol`). SMBv1 es obsoleto e inseguro; migrar a SMBv2/3 con firmado.
+* **Detección:** IDS/IPS (reglas Suricata/Snort para EternalBlue), y alertas sobre tráfico SMBv1 y sobre el patrón de explotación en el puerto 445. Monitorizar la creación de sesiones `NT AUTHORITY\SYSTEM` inesperadas.
+
+### 5.2 Exposición de SMB a la red
+* **Remediación:** no exponer 139/445 fuera de la red interna; segmentar con firewall. Activar el **firmado SMB** obligatorio.
+
+### 5.3 Dump de hashes y cracking NTLM
+* **Remediación:** el acceso SYSTEM permite `hashdump`; la defensa es impedir llegar a SYSTEM (ver 5.1). Reducir el impacto con contraseñas largas (resistentes a rockyou), rotación periódica y, en entornos AD, protección LSASS (Credential Guard) y desactivación de hashes LM.
+* **Detección:** alertas sobre acceso a `SAM`/`SYSTEM` del registro o lectura de LSASS por procesos no legítimos.
+
+### 5.4 Hardening general
+* Mantener el sistema parcheado (el vector era un CVE de 2017 sin aplicar), desplegar EDR y centralizar los Windows Event Logs en un SIEM.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

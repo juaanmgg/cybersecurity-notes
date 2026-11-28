@@ -103,3 +103,25 @@ sudo -u#-1 /bin/bash
 ```
 
 **Resultado:** El *bypass* fue exitoso, proporcionando una *shell* interactiva con privilegios completos de `root`. Se accedió al directorio principal y se capturó la bandera `root.txt`, completando la máquina.
+
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 Contenido oculto tras User-Agent / cabeceras
+* **Remediación:** el control de acceso basado en cabeceras (`User-Agent`) es *security through obscurity* y trivial de evadir; no usarlo como mecanismo de autorización. Proteger rutas sensibles con autenticación real.
+* **Detección:** alertar sobre peticiones con User-Agents anómalos o secuenciales (fuzzing de cabeceras).
+
+### 5.2 Fuerza bruta FTP (Hydra)
+* **Remediación:** deshabilitar FTP en texto plano; usar SFTP. Contraseñas robustas (`crystal` era débil) y `fail2ban` sobre el servicio.
+* **Detección:** ráfagas de autenticación fallida en los logs de vsftpd desde una misma IP.
+
+### 5.3 Esteganografía y credenciales en imágenes
+* **Remediación:** no incrustar secretos en ficheros publicados; la protección por contraseña débil de un ZIP/steghide se rompe offline con rockyou. Rotar credenciales expuestas y evitar reutilización.
+* **Detección:** difícil en red; el control es preventivo (revisión de artefactos antes de publicar) y escaneo de secretos.
+
+### 5.4 Escalada por CVE-2019-14287 (Sudo bypass)
+* **Remediación:** actualizar `sudo` a ≥ 1.8.28. Evitar reglas con `!root` del tipo `(ALL, !root)`, que son precisamente las vulnerables al bypass con UID `-1`. Aplicar mínimo privilegio.
+* **Detección:** `auditd` sobre invocaciones `sudo -u#-1` / `sudo -u#4294967295`.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

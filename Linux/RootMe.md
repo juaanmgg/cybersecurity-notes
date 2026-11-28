@@ -92,3 +92,20 @@ python -c 'import os; os.execl("/bin/sh", "sh", "-p")'
 
 - **user.txt:** `/var/www/user.txt`
 - **root.txt:** `/root/root.txt`
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 Subida de ficheros sin restricción (File Upload)
+* **Remediación:** validar la extensión contra una *allowlist* estricta (no una *blocklist*: `.php5`, `.phtml`, `.phar`, etc. evaden los filtros ingenuos), verificar el *Content-Type* y los *magic bytes* reales, y renombrar el fichero con un identificador aleatorio. Servir el directorio de subidas desde almacenamiento sin ejecución de código (`php_admin_flag engine off` o un bucket externo) para que un script subido nunca se interprete.
+* **Detección:** alertar en el WAF/logs de Apache sobre peticiones `POST` al panel de subida seguidas de `GET` a `/uploads/*.php*`. La aparición de un nuevo fichero ejecutable en el directorio de uploads es un IoC claro (vigilar con `auditd`/`inotify`).
+
+### 5.2 Reverse shell saliente
+* **Remediación:** aplicar *egress filtering* en el firewall; un servidor web rara vez necesita iniciar conexiones salientes a puertos arbitrarios. Bloquear tráfico de salida no esperado corta la *reverse shell*.
+* **Detección:** monitorizar conexiones salientes del usuario `www-data` hacia IPs externas en puertos altos.
+
+### 5.3 Escalada por binario SUID (Python)
+* **Remediación:** eliminar el bit SUID de binarios que permiten *shell escape* (`chmod -s`). Un intérprete como Python nunca debe ser SUID. Auditar periódicamente: `find / -perm -4000 -type f 2>/dev/null` y contrastar con GTFOBins.
+* **Detección:** `auditd` sobre `execve` de binarios SUID que generen un proceso hijo `/bin/sh` con UID efectivo 0.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

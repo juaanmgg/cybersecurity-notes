@@ -112,3 +112,25 @@ run persistence -X
 ```
 
 El parámetro `-X` instaló el *payload* en el registro de Windows para que se ejecute automáticamente al arrancar el sistema con privilegios de sistema, finalizando con éxito la auditoría de la máquina.
+
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 Credenciales expuestas en blog / OSINT
+* **Remediación:** nunca publicar pistas o contraseñas en contenido web (`wade:parzival`). Formar a los usuarios sobre la exposición de datos. Rotar credenciales filtradas y mantener WordPress y sus plugins actualizados.
+* **Detección:** auditoría de contenido publicado; escaneo de secretos.
+
+### 5.2 RDP expuesto
+* **Remediación:** no exponer 3389 a Internet; colocarlo tras VPN y aplicar **NLA** (Network Level Authentication), MFA y `fail2ban`/Account Lockout. Allowlist de IPs.
+* **Detección:** alertar sobre logins RDP desde IPs externas y sobre fuerza bruta (Event ID 4625).
+
+### 5.3 CVE-2019-1388 (UAC bypass por diálogo de certificado)
+* **Remediación:** aplicar el parche de la actualización de seguridad correspondiente; configurar UAC para que **siempre** solicite credenciales en el escritorio seguro. Retirar binarios vulnerables (`hhupd.exe`).
+* **Detección:** EDR sobre el lanzamiento de `iexplore.exe`/`cmd.exe` como hijos de un diálogo UAC con contexto SYSTEM.
+
+### 5.4 Persistencia y ejecución fileless (PowerShell web delivery)
+* **Remediación:** habilitar **Constrained Language Mode**, *AMSI*, *Script Block Logging* y restringir PowerShell con AppLocker/WDAC. Revisar claves de arranque del registro (`Run`) y tareas programadas.
+* **Detección:** alertar sobre PowerShell con `IEX`/descargas en memoria y sobre nuevas entradas de autoarranque (el módulo de persistencia escribe en el registro).
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

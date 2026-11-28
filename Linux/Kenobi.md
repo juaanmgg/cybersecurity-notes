@@ -124,3 +124,25 @@ export PATH=$(pwd):$PATH
 Al ejecutar nuevamente el binario SUID `/usr/bin/menu` y seleccionar la opción que invoca `curl`, el sistema ejecutó el binario malicioso ubicado en `/tmp`. Dado que `/usr/bin/menu` tenía permisos SUID, la *shell* generada heredó los privilegios del propietario.
 
 **Resultado:** Se obtuvo una *shell* interactiva como `root`, completando el compromiso de la máquina y accediendo a la bandera final.
+
+---
+
+## 4. Blue Team — Defensa y Hardening
+
+### 4.1 Exposición de información vía SMB (log.txt)
+* **Remediación:** deshabilitar sesiones nulas/anónimas en Samba (`restrict anonymous = 2`, `map to guest = Never`) y no publicar recursos con logs que revelen rutas de claves privadas. Aplicar permisos mínimos a cada *share*.
+* **Detección:** alertar sobre conexiones de invitado a Samba y lecturas de ficheros sensibles en recursos compartidos (auditoría de Samba `full_audit`).
+
+### 4.2 ProFTPD 1.3.5 — mod_copy (CVE-2015-3306)
+* **Remediación:** actualizar ProFTPD a una versión parcheada o deshabilitar el módulo `mod_copy` (comandos `SITE CPFR`/`CPTO`). Es una vulnerabilidad crítica que permite copiar archivos sin autenticación.
+* **Detección:** inspeccionar los logs de ProFTPD en busca de comandos `SITE CPFR`/`SITE CPTO` no autenticados.
+
+### 4.3 NFS mal configurado
+* **Remediación:** en `/etc/exports`, exportar solo lo necesario, con `root_squash` activado y restringido por IP; nunca exportar `/var` ni rutas con claves. Evitar que un recurso NFS sea destino de escritura desde servicios no autenticados.
+* **Detección:** `showmount -e` periódico para auditar exports; alertar sobre montajes desde IPs no autorizadas.
+
+### 4.4 Escalada por PATH Hijacking en binario SUID
+* **Remediación:** el binario SUID debe invocar comandos con **rutas absolutas** (`/usr/bin/curl`) y sanear `$PATH`. Mejor aún, eliminar el SUID si no es imprescindible. Compilar con un `PATH` seguro.
+* **Detección:** `auditd` sobre ejecución de binarios desde `/tmp` por procesos con UID efectivo 0.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

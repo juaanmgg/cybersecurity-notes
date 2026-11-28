@@ -96,3 +96,29 @@ evil-winrm -i <IP> -u Administrator -H <HASH_NTLM_ADMINISTRATOR>
 ```
 
 **Resultado:** Se obtuvo una *shell* interactiva (`PS >`) con privilegios máximos (`NT AUTHORITY\SYSTEM` equivalentes como Domain Admin), comprometiendo por completo el Controlador de Dominio y capturando las banderas restantes.
+
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 Enumeración de usuarios por Kerberos (Kerbrute)
+* **Remediación:** reducir la información divulgada por el KDC no elimina el riesgo, pero conviene vigilar la enumeración. Aplicar políticas de bloqueo de cuenta razonables (Kerbrute evita bloqueos, pero el pre-auth fallido queda registrado).
+* **Detección:** alertar sobre volúmenes altos de **Event ID 4768** (TGT solicitado) con cuentas inexistentes (código de error `0x6` — principal desconocido).
+
+### 5.2 AS-REP Roasting
+* **Remediación:** **desactivar** "Do not require Kerberos preauthentication" en todas las cuentas (atributo `DONT_REQ_PREAUTH`). Auditar el dominio en busca de cuentas con pre-auth deshabilitada. Contraseñas largas y complejas para resistir el cracking offline.
+* **Detección:** Event ID 4768 con tipo de cifrado RC4 (etype 23) y pre-auth no requerido; herramientas como *AS-REP Roasting* dejan esta firma.
+
+### 5.3 Credenciales en texto plano en un share SMB
+* **Remediación:** nunca almacenar credenciales (ni en Base64) en recursos compartidos. Restringir permisos del *share* `backup`. Rotar la contraseña expuesta.
+* **Detección:** auditoría de acceso a ficheros sensibles en *shares* (Event ID 4663).
+
+### 5.4 DCSync (abuso de privilegios de replicación)
+* **Remediación:** aplicar mínimo privilegio: retirar a cuentas de servicio/backup de grupos con derechos de replicación (`DS-Replication-Get-Changes`). Solo los DC deberían replicar. Proteger `NTDS.dit` y considerar Credential Guard.
+* **Detección:** alertar sobre **Event ID 4662** con los GUID de replicación de directorio solicitados por un principal que **no** es un controlador de dominio — firma clásica de DCSync.
+
+### 5.5 Pass-the-Hash y compromiso de dominio
+* **Remediación:** habilitar protecciones contra PtH (cuentas *tier 0* separadas, LAPS, deshabilitar NTLM donde sea posible, Protected Users group, firmado/mutua autenticación). Rotar el hash de `krbtgt` y de Administrator tras el compromiso.
+* **Detección:** logins de red NTLM (Event ID 4624 tipo 3) con cuentas privilegiadas desde hosts no habituales; actividad WinRM (5985) anómala.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

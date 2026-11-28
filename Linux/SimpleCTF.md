@@ -149,3 +149,22 @@ Resultado:
 
 - `user.txt`: obtenida tras acceso SSH como `mitch`.
 - `root.txt`: obtenida tras escalada a root mediante `sudo vim`.
+---
+
+## 5. Blue Team — Defensa y Hardening
+
+### 5.1 SQL Injection (Simple CMS 2.2.8)
+* **Remediación:** actualizar/parchear el CMS a una versión sin la vulnerabilidad conocida; si no es posible, retirarlo. Usar consultas parametrizadas (*prepared statements*) y un WAF que bloquee patrones de *time-based SQLi* (`SLEEP`, `BENCHMARK`). Almacenar contraseñas con un algoritmo lento y salado (bcrypt/argon2) en lugar de MD5+salt.
+* **Detección:** las inyecciones *time-based* generan peticiones con latencias anómalas y repetitivas; alertar en el WAF sobre picos de peticiones a un mismo parámetro con tiempos de respuesta crecientes.
+
+### 5.2 FTP anónimo e información de usuarios
+* **Remediación:** deshabilitar el acceso anónimo; no exponer nombres de usuario válidos en recursos públicos.
+
+### 5.3 SSH en puerto no estándar (2222)
+* **Remediación:** cambiar el puerto no aporta seguridad real (*security through obscurity*); lo efectivo es autenticación por clave, `fail2ban` y allowlist de IPs. Reforzar contraseñas: `secret` se crackea al instante.
+
+### 5.4 Escalada por sudo + vim
+* **Remediación:** no conceder `vim` (ni editores con `:!`/`:sh`) vía `sudo`. Revisar `/etc/sudoers` contra GTFOBins y aplicar mínimo privilegio.
+* **Detección:** `auditd` sobre `sudo vim` o procesos hijo `/bin/sh` naciendo de un editor bajo UID 0.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

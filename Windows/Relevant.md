@@ -91,3 +91,21 @@ PrintSpoofer64.exe -i -c cmd
 ```
 
 **Resultado:** La herramienta suplantó con éxito el *token* del sistema, devolviendo un *prompt* interactivo como **`NT AUTHORITY\SYSTEM`**. Se logró el compromiso total del dominio/máquina y se recuperó la bandera final (`root.txt`).
+
+---
+
+## 4. Blue Team — Defensa y Hardening
+
+### 4.1 SMB con sesión nula y credenciales en Base64
+* **Remediación:** deshabilitar sesiones nulas/anónimas en SMB; retirar recursos compartidos innecesarios (`nt4wrksv`). Base64 **no es cifrado**: nunca almacenar contraseñas (aunque estén codificadas) en ficheros de un *share*. Rotar las credenciales expuestas.
+* **Detección:** alertar sobre enumeración de *shares* con sesión nula y lectura de ficheros tipo `passwords.txt`.
+
+### 4.2 SMB-to-Web Mapping (IIS mal configurado)
+* **Remediación:** causa raíz crítica: el directorio físico del *share* SMB se servía también por IIS **con permisos de ejecución**, convirtiendo cualquier subida SMB en RCE web. Separar almacenamiento y webroot; deshabilitar la ejecución de scripts (ASP.NET) en directorios de contenido subido; aplicar permisos NTFS restrictivos.
+* **Detección:** alertar sobre la aparición de ficheros `.aspx` en directorios servidos por IIS y sobre peticiones a recursos recién creados.
+
+### 4.3 Escalada por SeImpersonatePrivilege (PrintSpoofer)
+* **Remediación:** las cuentas de servicio IIS tienen `SeImpersonatePrivilege` por diseño; el control es impedir el acceso inicial (ver 4.1/4.2). Mantener el sistema parcheado, y en lo posible aislar los *app pools* y reducir privilegios. Monitorizar el servicio Spooler (desactivarlo si no se usa).
+* **Detección:** EDR sobre herramientas tipo *Potato*/PrintSpoofer y sobre procesos `cmd.exe` con token `SYSTEM` naciendo de un *app pool* de IIS.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

@@ -74,3 +74,21 @@ sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh
 ```
 
 **Resultado:** Al procesar el comando, `tar` ejecutó `/bin/sh` bajo el contexto de `root`. Se obtuvo una *shell* administrativa completa, permitiendo el acceso al directorio `/root` y capturando la bandera final (`root.txt`).
+
+---
+
+## 4. Blue Team — Defensa y Hardening
+
+### 4.1 FTP anónimo con datos sensibles
+* **Remediación:** deshabilitar `anonymous_enable` en vsftpd. El FTP expuso un usuario (`lin`) y un diccionario de contraseñas: nunca almacenar listas de credenciales ni información de usuarios en recursos accesibles sin autenticar. Preferir SFTP/FTPS sobre FTP en texto plano.
+* **Detección:** alertar sobre logins `anonymous` y comandos `RETR` en los logs de vsftpd.
+
+### 4.2 Fuerza bruta SSH (Hydra)
+* **Remediación:** autenticación por clave pública con `PasswordAuthentication no`; contraseñas robustas (la credencial era adivinable con un diccionario personalizado). Allowlist de IPs y acceso tras VPN.
+* **Detección y contención:** `fail2ban` para bloquear IPs tras N fallos; alertar en el SIEM sobre ráfagas de `Failed password` desde una misma IP en `/var/log/auth.log`.
+
+### 4.3 Escalada por sudo + tar (checkpoint)
+* **Remediación:** no conceder `/bin/tar` vía `sudo` sin contraseña; `tar` permite ejecución de comandos con `--checkpoint-action=exec` (GTFOBins). Aplicar mínimo privilegio y revisar `/etc/sudoers`.
+* **Detección:** `auditd` sobre `sudo tar` con parámetros `--checkpoint`/`--checkpoint-action`, o procesos `/bin/sh` naciendo de `tar` con UID 0.
+
+*Escrito por Juan Merino Garrido – Estudiante de Ingeniería Informática*

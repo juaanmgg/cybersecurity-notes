@@ -4,13 +4,15 @@
 
 ![Cybersecurity](https://img.shields.io/badge/Cybersecurity-eJPTv2_Prep-000000?style=for-the-badge&logo=tryhackme&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)
-![Writeups](https://img.shields.io/badge/Writeups-13-blue?style=for-the-badge)
+![Writeups](https://img.shields.io/badge/Writeups-16-blue?style=for-the-badge)
 
 </div>
 
 Repositorio personal donde documento mis resoluciones, metodologías y apuntes de máquinas de **TryHackMe** con la certificación **eJPTv2** en mente. 
 
 El objetivo de estos *writeups* no es solo capturar la bandera, sino entender el **porqué** de cada vulnerabilidad, documentar comandos precisos y afianzar metodologías de Penetration Testing (Reconocimiento, Explotación, Post-Explotación).
+
+Además, cada writeup incluye una sección **🛡️ Blue Team — Defensa y Hardening** que analiza cómo detectar y remediar cada vector, aportando también la perspectiva defensiva (detección, logging, mínimo privilegio y mitigación).
 
 ## 🎯 Máquinas Resueltas
 
@@ -28,6 +30,7 @@ He clasificado las máquinas por sistema operativo y entorno. Puedes hacer clic 
 | **Agent Sudo** | 🟢 Fácil | 25/06/2026 | HTTP Header Spoofing, Steganography (Binwalk/Steghide), Zip Hash Cracking, CVE-2019-14287 | [👉 Leer](./Linux/AgentSudo.md) |
 | **Vulnversity** | 🟢 Fácil | 18/11/2026 | FTP Anonymous, MySQL Auth, vsftpd backdoor, PrivEsc to root | [👉 Leer](./Linux/Vulnversity.md) |
 | **Overpass** | 🟢 Fácil | 19/11/2026 | dirsearch brute‑force, SessionToken manipulation, SSH key cracking, cron buildscript abuse | [👉 Leer](./Linux/Overpass.md) |
+| **Brooklyn Nine Nine** | 🟢 Fácil | 28/11/2026 | FTP Anónimo, Esteganografía (Steghide), SSH Brute-Force (Hydra), Sudo PrivEsc (nano/less) | [👉 Leer](./Linux/BrooklynNineNine.md) |
 
 
 ### 🪟 Entornos Windows & Active Directory

@@ -28,7 +28,7 @@ He clasificado las máquinas por sistema operativo y entorno. Puedes hacer clic 
 | **Bounty Hacker** | 🟢 Fácil | 22/06/2026 | Active Mode FTP (Raw netcat), SSH Brute-Force (Hydra), Sudo PrivEsc (tar checkpoint) | [👉 Leer](./Linux/BountyHacker.md) |
 | **Pickle Rick** | 🟢 Fácil | 23/06/2026 | OSINT (Source Code), Hardcoded Creds, Authenticated RCE, Reverse Shell, Sudo (ALL) | [👉 Leer](./Linux/PickleRick.md) |
 | **Agent Sudo** | 🟢 Fácil | 25/06/2026 | HTTP Header Spoofing, Steganography (Binwalk/Steghide), Zip Hash Cracking, CVE-2019-14287 | [👉 Leer](./Linux/AgentSudo.md) |
-| **Vulnversity** | 🟢 Fácil | 18/11/2026 | FTP Anonymous, MySQL Auth, vsftpd backdoor, PrivEsc to root | [👉 Leer](./Linux/Vulnversity.md) |
+| **Vulnversity** | 🟢 Fácil | 18/11/2026 | File Upload Bypass (.phtml), Reverse Shell, PrivEsc (SUID systemctl), Gobuster | [👉 Leer](./Linux/Vulnversity.md) |
 | **Overpass** | 🟢 Fácil | 19/11/2026 | dirsearch brute‑force, SessionToken manipulation, SSH key cracking, cron buildscript abuse | [👉 Leer](./Linux/Overpass.md) |
 | **Brooklyn Nine Nine** | 🟢 Fácil | 28/11/2026 | FTP Anónimo, Esteganografía (Steghide), SSH Brute-Force (Hydra), Sudo PrivEsc (nano/less) | [👉 Leer](./Linux/BrooklynNineNine.md) |
 
